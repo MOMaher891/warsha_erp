@@ -1,0 +1,14 @@
+<IfModule mod_rewrite.c>
+    <IfModule mod_negotiation.c>
+        Options -MultiViews -Indexes
+    </IfModule>
+
+    RewriteEngine On
+
+    # Block access to hidden/sensitive files and directories
+    RewriteRule ^(\.env|\.git|composer\.|package\.|phpunit\.xml|artisan) - [F,L,NC]
+
+    # Rewrite all requests to the public/ folder
+    RewriteCond %{REQUEST_URI} !/public/
+    RewriteRule ^(.*)$ public/$1 [L]
+</IfModule>

@@ -14,7 +14,7 @@ return new class extends Migration
             $table->string('name')->index();
             $table->string('phone')->nullable();
             $table->string('national_id')->nullable();
-            $table->enum('pay_type', ['daily', 'weekly', 'monthly'])->default('daily');
+            $table->enum('pay_type', ['daily', 'weekly', 'monthly', 'piece'])->default('daily');
             $table->decimal('rate', 14, 2); // معدل الأجر (اليومية، أو الراتب الأسبوعي، أو الراتب الشهري)
             $table->date('hire_date')->nullable();
             $table->boolean('is_active')->default(true);
@@ -45,7 +45,7 @@ return new class extends Migration
         Schema::create('payrolls', function (Blueprint $table) {
             $table->id();
             $table->string('payroll_number')->unique(); // PAYR-2026-0001
-            $table->enum('period_type', ['daily', 'weekly', 'monthly'])->default('weekly');
+            $table->enum('period_type', ['daily', 'weekly', 'monthly', 'piece'])->default('weekly');
             $table->date('start_date');
             $table->date('end_date');
             $table->decimal('total_amount', 14, 2)->default(0);

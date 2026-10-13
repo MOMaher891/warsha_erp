@@ -68,6 +68,10 @@ class PayrollService
                 if ($worker->pay_type === 'daily') {
                     $effectiveDays = $presentDays + ($halfDays * 0.5);
                     $ratePay = round($effectiveDays * $rate, 2);
+                } elseif ($worker->pay_type === 'piece') {
+                    // العمال بالقطعة: يُحسب أجرهم بالكامل من الأعمال والتركيبات المنفذة
+                    $ratePay = 0;
+                    $absenceDeducted = 0;
                 } else {
                     // Weekly or monthly base pay
                     $ratePay = $rate;

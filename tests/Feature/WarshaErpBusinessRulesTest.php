@@ -546,6 +546,67 @@ class WarshaErpBusinessRulesTest extends TestCase
         $response->assertSessionHas('success');
         $this->assertEquals(0, \App\Models\AuditLog::count());
     }
+
+    /**
+     * Test: Piece-rate worker creation, editing, installation tracking, and payroll generation.
+     */
+    public function test_piece_rate_worker_lifecycle_and_payroll(): void
+    {
+        // 1. Create worker with pay_type = piece
+        $worker = Worker::create([
+            'name'      => 'الأسطى تامر نجار بالقطعة',
+            'phone'     => '01012345678',
+            'pay_type'  => 'piece',
+            'rate'      => 0,
+            'hire_date' => Carbon::today()->toDateString(),
+            'is_active' => true,
+        ]);
+
+        $this->assertEquals('piece', $worker->pay_type);
+        $this->assertEquals('بالقطعة', $worker->payTypeLabel());
+
+        // 2. Record piecework jobs (installations)
+        $startDate = Carbon::today()->startOfWeek()->toDateString();
+        $endDate   = Carbon::today()->endOfWeek()->toDateString();
+
+        \App\Models\InstallationJob::create([
+            'worker_id' => $worker->id,
+            'item_name' => 'مصنعية غرفة نوم كينج بالقطعة',
+            'amount'    => 1200.00,
+            'date'      => $startDate,
+            'status'    => 'pending',
+        ]);
+
+        \App\Models\InstallationJob::create([
+            'worker_id' => $worker->id,
+            'item_name' => 'تركيب دولاب جرار بالقطعة',
+            'amount'    => 600.00,
+            'date'      => $startDate,
+            'status'    => 'pending',
+        ]);
+
+        // Advance: 300
+        \App\Models\Advance::create([
+            'worker_id' => $worker->id,
+            'amount'    => 300.00,
+            'date'      => $startDate,
+            'status'    => 'pending',
+        ]);
+
+        // 3. Generate payroll for piece workers
+        $payrollService = app(\App\Services\PayrollService::class);
+        $payroll = $payrollService->generatePayroll('piece', $startDate, $endDate, 'مسير عمال القطعة');
+
+        $this->assertEquals('piece', $payroll->period_type);
+        $item = $payroll->items()->where('worker_id', $worker->id)->first();
+        $this->assertNotNull($item);
+        $this->assertEquals(0, (float)$item->rate_pay);
+        $this->assertEquals(1800.0, (float)$item->installations_total);
+        $this->assertEquals(300.0, (float)$item->advances_deducted);
+        // Net payable = 1800 - 300 = 1500
+        $this->assertEquals(1500.0, (float)$item->net_payable);
+        $this->assertEquals(1500.0, (float)$payroll->total_amount);
+    }
 }
 
 

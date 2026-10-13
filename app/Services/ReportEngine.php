@@ -956,6 +956,7 @@ class ReportEngine
                     'daily'   => 'يومي',
                     'weekly'  => 'أسبوعي',
                     'monthly' => 'شهري',
+                    'piece'   => 'بالقطعة',
                     default   => $p->period_type,
                 },
                 'total'   => format_money($p->total_amount),

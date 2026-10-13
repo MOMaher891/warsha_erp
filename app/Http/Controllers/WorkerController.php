@@ -54,7 +54,7 @@ class WorkerController extends Controller
             'name'        => 'required|string|max:255',
             'phone'       => 'nullable|string',
             'national_id' => 'nullable|string',
-            'pay_type'    => 'required|in:daily,weekly,monthly',
+            'pay_type'    => 'required|in:daily,weekly,monthly,piece',
             'rate'        => 'required|numeric|min:0',
             'hire_date'   => 'nullable|date',
             'notes'       => 'nullable|string',
@@ -64,6 +64,32 @@ class WorkerController extends Controller
         audit_log('create', 'workers', $worker, "إضافة العامل {$worker->name} بنظام أجر {$worker->payTypeLabel()} بمعدل {$worker->rate} ج.م");
 
         return redirect()->route('workers.index')->with('success', 'تم حفظ بيانات العامل بنجاح.');
+    }
+
+    public function edit(Worker $worker)
+    {
+        return view('workers.edit', compact('worker'));
+    }
+
+    public function update(Request $request, Worker $worker)
+    {
+        $validated = $request->validate([
+            'name'        => 'required|string|max:255',
+            'phone'       => 'nullable|string',
+            'national_id' => 'nullable|string',
+            'pay_type'    => 'required|in:daily,weekly,monthly,piece',
+            'rate'        => 'required|numeric|min:0',
+            'hire_date'   => 'nullable|date',
+            'is_active'   => 'nullable|boolean',
+            'notes'       => 'nullable|string',
+        ]);
+
+        $validated['is_active'] = $request->boolean('is_active', true);
+
+        $worker->update($validated);
+        audit_log('update', 'workers', $worker, "تعديل بيانات العامل {$worker->name} بنظام أجر {$worker->payTypeLabel()} بمعدل {$worker->rate} ج.م");
+
+        return redirect()->route('workers.show', $worker->id)->with('success', 'تم تحديث بيانات العامل بنجاح.');
     }
 
     public function show(Worker $worker)
@@ -221,7 +247,7 @@ class WorkerController extends Controller
     public function generatePayroll(Request $request)
     {
         $validated = $request->validate([
-            'period_type' => 'required|in:daily,weekly,monthly',
+            'period_type' => 'required|in:daily,weekly,monthly,piece',
             'start_date'  => 'required|date',
             'end_date'    => 'required|date|after_or_equal:start_date',
             'notes'       => 'nullable|string',

@@ -16,7 +16,7 @@
                 </span>
             </div>
             <p class="text-gray-500 dark:text-gray-400 mt-1">
-                الفترة من {{ format_date($payroll->start_date) }} إلى {{ format_date($payroll->end_date) }} ({{ $payroll->period_type === 'monthly' ? 'شهري' : ($payroll->period_type === 'weekly' ? 'أسبوعي' : 'يومي') }})
+                الفترة من {{ format_date($payroll->start_date) }} إلى {{ format_date($payroll->end_date) }} ({{ $payroll->period_type === 'monthly' ? 'شهري' : ($payroll->period_type === 'weekly' ? 'أسبوعي' : ($payroll->period_type === 'piece' ? 'بالقطعة' : 'يومي')) }})
             </p>
         </div>
         <div class="flex gap-2">
@@ -107,7 +107,7 @@
                                 <div class="text-xs text-gray-400 font-normal">{{ $item->worker->phone ?? '—' }}</div>
                             </td>
                             <td class="p-3 text-xs">
-                                {{ $item->worker->pay_type === 'daily' ? 'يومية' : ($item->worker->pay_type === 'weekly' ? 'أسبوعي' : 'شهري') }}
+                                {{ $item->worker->payTypeLabel() }}
                             </td>
                             <td class="p-3 font-semibold">{{ $item->days_worked }} يوم ({{ $item->half_days }} نصف يوم)</td>
                             <td class="p-3 font-mono">{{ format_money($item->rate_pay) }}</td>

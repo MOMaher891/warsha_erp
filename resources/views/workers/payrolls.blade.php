@@ -31,6 +31,7 @@
                     <option value="daily">يومي</option>
                     <option value="weekly">أسبوعي</option>
                     <option value="monthly" selected>شهري</option>
+                    <option value="piece">بالقطعة</option>
                 </select>
             </div>
             <div>
@@ -80,6 +81,8 @@
                                     <span class="badge bg-purple-100 text-purple-800 dark:bg-purple-900/30 dark:text-purple-300">شهري</span>
                                 @elseif($payroll->period_type === 'weekly')
                                     <span class="badge bg-blue-100 text-blue-800 dark:bg-blue-900/30 dark:text-blue-300">أسبوعي</span>
+                                @elseif($payroll->period_type === 'piece')
+                                    <span class="badge bg-teal-100 text-teal-800 dark:bg-teal-900/30 dark:text-teal-300">بالقطعة</span>
                                 @else
                                     <span class="badge bg-amber-100 text-amber-800 dark:bg-amber-900/30 dark:text-amber-300">يومي</span>
                                 @endif

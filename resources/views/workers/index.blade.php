@@ -6,7 +6,7 @@
     <div class="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
         <div>
             <h1 class="text-2xl font-black text-primary-var">العمال وشؤون الورشة</h1>
-            <p class="theme-text-muted text-sm">إدارة الصنايعية والعمال، أنظمة الأجور (يومي / أسبوعي / شهري)، ومتابعة الحضور والرواتب</p>
+            <p class="theme-text-muted text-sm">إدارة الصنايعية والعمال، أنظمة الأجور (يومي / أسبوعي / شهري / بالقطعة)، ومتابعة الحضور والرواتب</p>
         </div>
         <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5 w-full sm:w-auto">
             <a href="{{ route('workers.create') }}" class="btn-primary h-11 px-5 rounded-xl font-bold text-sm flex items-center justify-center gap-2 shadow-sm whitespace-nowrap">
@@ -40,7 +40,7 @@
                         <span class="text-xs font-mono text-slate-500">{{ $w->phone ?? 'بدون هاتف' }}</span>
                     </div>
                     <div class="text-left shrink-0">
-                        <span class="px-2.5 py-1 rounded-xl text-xs font-bold {{ $w->pay_type === 'daily' ? 'bg-amber-100 text-amber-800 dark:bg-amber-900/30 dark:text-amber-300' : ($w->pay_type === 'weekly' ? 'bg-blue-100 text-blue-800 dark:bg-blue-900/30 dark:text-blue-300' : 'bg-purple-100 text-purple-800 dark:bg-purple-900/30 dark:text-purple-300') }}">
+                        <span class="px-2.5 py-1 rounded-xl text-xs font-bold {{ $w->pay_type === 'piece' ? 'bg-teal-100 text-teal-800 dark:bg-teal-900/30 dark:text-teal-300' : ($w->pay_type === 'daily' ? 'bg-amber-100 text-amber-800 dark:bg-amber-900/30 dark:text-amber-300' : ($w->pay_type === 'weekly' ? 'bg-blue-100 text-blue-800 dark:bg-blue-900/30 dark:text-blue-300' : 'bg-purple-100 text-purple-800 dark:bg-purple-900/30 dark:text-purple-300')) }}">
                             {{ $w->payTypeLabel() }}
                         </span>
                     </div>
@@ -49,7 +49,7 @@
                 <div class="flex items-center justify-between text-xs py-2.5 my-2 border-y theme-border bg-slate-50/70 dark:bg-slate-800/40 rounded-xl px-3">
                     <div>
                         <span class="theme-text-muted block text-[11px]">معدل الأجر:</span>
-                        <span class="font-black text-emerald-600 text-sm">{{ format_money($w->rate) }}</span>
+                        <span class="font-black text-emerald-600 text-sm">{{ $w->pay_type === 'piece' && (float)$w->rate == 0 ? 'حسب الأعمال' : format_money($w->rate) }}</span>
                     </div>
                     <div class="text-left">
                         <span class="theme-text-muted block text-[11px]">تاريخ التعيين:</span>
@@ -87,7 +87,7 @@
                         <th class="py-4 px-4 cell-wrap">اسم العامل</th>
                         <th class="py-4 px-4">رقم الهاتف</th>
                         <th class="py-4 px-4">نظام الأجر</th>
-                        <th class="py-4 px-4">معدل الأجر (الراتب/اليومية)</th>
+                        <th class="py-4 px-4">معدل الأجر (الراتب/اليومية/القطعة)</th>
                         <th class="py-4 px-4">تاريخ التعيين</th>
                         <th class="py-4 px-4">الحالة</th>
                         <th class="py-4 px-4 text-center">إجراءات</th>
@@ -103,11 +103,11 @@
                             </td>
                             <td class="py-3.5 px-4 font-mono text-xs">{{ $w->phone ?? '—' }}</td>
                             <td class="py-3.5 px-4">
-                                <span class="px-2.5 py-1 rounded-xl text-xs font-bold {{ $w->pay_type === 'daily' ? 'bg-amber-100 text-amber-800 dark:bg-amber-900/30 dark:text-amber-300' : ($w->pay_type === 'weekly' ? 'bg-blue-100 text-blue-800 dark:bg-blue-900/30 dark:text-blue-300' : 'bg-purple-100 text-purple-800 dark:bg-purple-900/30 dark:text-purple-300') }}">
+                                <span class="px-2.5 py-1 rounded-xl text-xs font-bold {{ $w->pay_type === 'piece' ? 'bg-teal-100 text-teal-800 dark:bg-teal-900/30 dark:text-teal-300' : ($w->pay_type === 'daily' ? 'bg-amber-100 text-amber-800 dark:bg-amber-900/30 dark:text-amber-300' : ($w->pay_type === 'weekly' ? 'bg-blue-100 text-blue-800 dark:bg-blue-900/30 dark:text-blue-300' : 'bg-purple-100 text-purple-800 dark:bg-purple-900/30 dark:text-purple-300')) }}">
                                     {{ $w->payTypeLabel() }}
                                 </span>
                             </td>
-                            <td class="py-3.5 px-4 font-black text-emerald-600">{{ format_money($w->rate) }}</td>
+                            <td class="py-3.5 px-4 font-black text-emerald-600">{{ $w->pay_type === 'piece' && (float)$w->rate == 0 ? 'حسب الأعمال المنفذة' : format_money($w->rate) }}</td>
                             <td class="py-3.5 px-4 font-mono text-xs">{{ format_date($w->hire_date) }}</td>
                             <td class="py-3.5 px-4">
                                 <span class="text-xs font-bold text-emerald-600">نشط بالورشة</span>

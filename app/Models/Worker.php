@@ -63,6 +63,7 @@ class Worker extends Model
             'daily'   => 'يومية',
             'weekly'  => 'أسبوعي',
             'monthly' => 'شهري',
+            'piece'   => 'بالقطعة',
             default   => $this->pay_type,
         };
     }

@@ -114,7 +114,7 @@ Route::middleware('auth')->group(function () {
     Route::get('/payrolls/{payroll}', [WorkerController::class, 'showPayroll'])->name('workers.payrolls.show');
     Route::post('/payrolls/{payroll}/approve', [WorkerController::class, 'approveAndPayPayroll'])->name('workers.payrolls.approve');
 
-    Route::resource('workers', WorkerController::class)->only(['index', 'create', 'store', 'show']);
+    Route::resource('workers', WorkerController::class)->only(['index', 'create', 'store', 'show', 'edit', 'update']);
     Route::post('/workers/{worker}/advance', [WorkerController::class, 'storeAdvance'])->name('workers.advance');
     Route::post('/workers/{worker}/advance/store', [WorkerController::class, 'storeAdvance'])->name('workers.advance.store');
     Route::post('/workers/{worker}/installation', [WorkerController::class, 'storeInstallation'])->name('workers.installation');

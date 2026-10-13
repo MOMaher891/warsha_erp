@@ -7,9 +7,12 @@
         <div>
             <div class="flex flex-wrap items-center gap-2 sm:gap-3">
                 <h1 class="text-xl sm:text-2xl font-black text-primary-var">{{ $worker->name }}</h1>
-                <span class="px-2.5 py-1 rounded-xl bg-amber-100 text-amber-800 dark:bg-amber-900/30 dark:text-amber-300 text-xs font-bold whitespace-nowrap">
-                    {{ $worker->payTypeLabel() }} ({{ format_money($worker->rate) }})
+                <span class="px-2.5 py-1 rounded-xl text-xs font-bold whitespace-nowrap {{ $worker->pay_type === 'piece' ? 'bg-teal-100 text-teal-800 dark:bg-teal-900/30 dark:text-teal-300' : ($worker->pay_type === 'daily' ? 'bg-amber-100 text-amber-800 dark:bg-amber-900/30 dark:text-amber-300' : ($worker->pay_type === 'weekly' ? 'bg-blue-100 text-blue-800 dark:bg-blue-900/30 dark:text-blue-300' : 'bg-purple-100 text-purple-800 dark:bg-purple-900/30 dark:text-purple-300')) }}">
+                    {{ $worker->payTypeLabel() }} {{ $worker->pay_type === 'piece' && (float)$worker->rate == 0 ? '(حسب الأعمال المنفذة)' : '(' . format_money($worker->rate) . ')' }}
                 </span>
+                <a href="{{ route('workers.edit', $worker->id) }}" class="px-2.5 py-1 rounded-xl border theme-border text-xs font-bold hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-300">
+                    ✏️ تعديل
+                </a>
             </div>
             <p class="theme-text-muted text-sm mt-1">هاتف: {{ $worker->phone ?? '—' }} | تاريخ التعيين: {{ format_date($worker->hire_date) }}</p>
         </div>
@@ -21,7 +24,7 @@
             </button>
             <button @click="installModalOpen = true" class="btn-primary px-3.5 sm:px-4 h-10 sm:h-11 rounded-xl font-bold text-xs sm:text-sm flex items-center justify-center gap-1.5 shadow-sm whitespace-nowrap">
                 <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 4a2 2 0 114 0v1a1 1 0 001 1h3a1 1 0 011 1v3a1 1 0 01-1 1h-1a2 2 0 100 4h1a1 1 0 011 1v3a1 1 0 01-1 1h-3a1 1 0 01-1-1v-1a2 2 0 10-4 0v1a1 1 0 01-1 1H7a1 1 0 01-1-1v-3a1 1 0 00-1-1H4a2 2 0 110-4h1a1 1 0 001-1V7a1 1 0 011-1h3a1 1 0 001-1V4z"/></svg>
-                <span>تركيب بالقطعة</span>
+                <span>عمل / تركيب بالقطعة</span>
             </button>
             <button @click="bonusModalOpen = true" class="px-3.5 sm:px-4 h-10 sm:h-11 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs sm:text-sm flex items-center justify-center gap-1.5 shadow-sm whitespace-nowrap">
                 <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v13m0-13V6a2 2 0 112 2h-2zm0 0V5.5A2.5 2.5 0 109.5 8H12zm-7 4h14M5 12a2 2 0 01-2-2V7a2 2 0 012-2h14a2 2 0 012 2v3a2 2 0 01-2 2M5 12v7a2 2 0 002 2h10a2 2 0 002-2v-7"/></svg>
@@ -181,25 +184,25 @@
         </div>
     </div>
 
-    <!-- INSTALLATION MODAL -->
+    <!-- INSTALLATION / PIECEWORK MODAL -->
     <div x-show="installModalOpen" class="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/60 backdrop-blur-xs p-4" style="display: none;">
         <div class="theme-bg-surface border theme-border rounded-3xl max-w-md w-full p-6 space-y-4 shadow-2xl" @click.away="installModalOpen = false">
-            <h3 class="text-lg font-black text-primary-var">تسجيل عمل تركيب بالقطعة</h3>
+            <h3 class="text-lg font-black text-primary-var">تسجيل عمل / مصنعية بالقطعة</h3>
             
             <form action="{{ route('workers.installation.store', $worker->id) }}" method="POST" class="space-y-4">
                 @csrf
                 <div>
-                    <label class="block text-xs font-bold mb-1">بند التركيب <span class="text-rose-500">*</span></label>
-                    <input type="text" name="item_name" required placeholder="مثال: تركيب سرير كابوتنيه، تركيب دولاب 3 ضلفة..." class="w-full h-11 px-3 rounded-xl border theme-border bg-slate-50 dark:bg-slate-800 text-sm font-semibold">
+                    <label class="block text-xs font-bold mb-1">بند العمل أو التركيب <span class="text-rose-500">*</span></label>
+                    <input type="text" name="item_name" required placeholder="مثال: مصنعية سرير كابوتنيه، تركيب دولاب 3 ضلفة، تفصيل..." class="w-full h-11 px-3 rounded-xl border theme-border bg-slate-50 dark:bg-slate-800 text-sm font-semibold">
                 </div>
 
                 <div class="grid grid-cols-2 gap-3">
                     <div>
-                        <label class="block text-xs font-bold mb-1">قيمة أجر التركيب (ج.م) <span class="text-rose-500">*</span></label>
-                        <input type="number" step="0.01" min="0.01" name="amount" required placeholder="0.00" class="w-full h-11 px-3 rounded-xl border theme-border bg-slate-50 dark:bg-slate-800 text-sm font-black text-emerald-600">
+                        <label class="block text-xs font-bold mb-1">قيمة الأجر المستحق (ج.م) <span class="text-rose-500">*</span></label>
+                        <input type="number" step="0.01" min="0.01" name="amount" value="{{ (float)$worker->rate > 0 ? $worker->rate : '' }}" required placeholder="0.00" class="w-full h-11 px-3 rounded-xl border theme-border bg-slate-50 dark:bg-slate-800 text-sm font-black text-emerald-600">
                     </div>
                     <div>
-                        <label class="block text-xs font-bold mb-1">تاريخ التركيب</label>
+                        <label class="block text-xs font-bold mb-1">تاريخ التنفيذ</label>
                         <input type="date" name="date" value="{{ date('Y-m-d') }}" required class="w-full h-11 px-3 rounded-xl border theme-border bg-slate-50 dark:bg-slate-800 text-xs font-semibold">
                     </div>
                 </div>

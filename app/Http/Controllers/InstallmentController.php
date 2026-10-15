@@ -71,7 +71,7 @@ class InstallmentController extends Controller
     public function recordPayment(Request $request)
     {
         $validated = $request->validate([
-            'customer_id'    => 'required|exists:customers,id',
+            'customer_id'    => 'nullable|exists:customers,id',
             'work_order_id'  => 'nullable|exists:work_orders,id',
             'amount'         => 'required|numeric|min:0.01',
             'cash_box_id'    => 'required|exists:cash_boxes,id',
@@ -80,8 +80,12 @@ class InstallmentController extends Controller
             'notes'          => 'nullable|string',
         ]);
 
-        $customer = Customer::findOrFail($validated['customer_id']);
+        if (empty($validated['customer_id']) && empty($validated['work_order_id'])) {
+            return back()->with('error', 'يجب تحديد العميل أو أمر الشغل لتسجيل الدفعة.');
+        }
+
         $order = !empty($validated['work_order_id']) ? WorkOrder::find($validated['work_order_id']) : null;
+        $customer = !empty($validated['customer_id']) ? Customer::find($validated['customer_id']) : ($order?->customer);
         $cashBox = CashBox::findOrFail($validated['cash_box_id']);
 
         $payment = $this->paymentService->recordCustomerPayment(
@@ -96,10 +100,10 @@ class InstallmentController extends Controller
         );
 
         if ($order) {
-            return redirect()->route('orders.show', $order->id)->with('success', "تم تسجيل الدفعة رقم {$payment->payment_number} بقيمة {$payment->amount} ج.م بنجاح.");
+            return redirect()->route('orders.show', $order->id)->with('success', "تم تسجيل الدفعة رقم {$payment->payment_number} بقيمة " . format_money($payment->amount) . " بنجاح.");
         }
 
-        return redirect()->route('customers.show', $customer->id)->with('success', "تم تحصيل الدفعة رقم {$payment->payment_number} بقيمة {$payment->amount} ج.م بنجاح.");
+        return redirect()->route('customers.show', $customer->id)->with('success', "تم تحصيل الدفعة رقم {$payment->payment_number} بقيمة " . format_money($payment->amount) . " بنجاح.");
     }
 
     public function createPlan(Request $request, WorkOrder $order)

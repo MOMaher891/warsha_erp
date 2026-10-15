@@ -607,6 +607,48 @@ class WarshaErpBusinessRulesTest extends TestCase
         $this->assertEquals(1500.0, (float)$item->net_payable);
         $this->assertEquals(1500.0, (float)$payroll->total_amount);
     }
+
+    /**
+     * Test 15: Recording payment for cash order (customer_id = null)
+     */
+    public function test_record_payment_for_cash_order_without_customer()
+    {
+        $cashBox = CashBox::first();
+        $initialBoxBalance = (float) $cashBox->balance;
+
+        $order = WorkOrder::create([
+            'order_number'    => 'ORD-CASH-TEST',
+            'order_type'      => 'individual',
+            'customer_id'     => null,
+            'order_date'      => now()->toDateString(),
+            'status'          => 'in_progress',
+            'total_amount'    => 1000.00,
+            'final_amount'    => 1000.00,
+            'paid_amount'     => 0.00,
+            'remaining_amount'=> 1000.00,
+            'payment_status'  => 'unpaid',
+            'created_by'      => $this->owner->id,
+        ]);
+
+        $response = $this->actingAs($this->owner)->post(route('installments.record_payment'), [
+            'work_order_id'  => $order->id,
+            'customer_id'    => null,
+            'amount'         => 400.00,
+            'cash_box_id'    => $cashBox->id,
+            'payment_method' => 'cash',
+        ]);
+
+        $response->assertRedirect(route('orders.show', $order->id));
+        $response->assertSessionHas('success');
+
+        $order->refresh();
+        $cashBox->refresh();
+
+        $this->assertEquals(400.00, (float) $order->paid_amount);
+        $this->assertEquals(600.00, (float) $order->remaining_amount);
+        $this->assertEquals('partial', $order->payment_status);
+        $this->assertEquals($initialBoxBalance + 400.00, (float) $cashBox->balance);
+    }
 }
 
 

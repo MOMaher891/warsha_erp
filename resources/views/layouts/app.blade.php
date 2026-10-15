@@ -406,7 +406,7 @@
             <a href="{{ route('profile.show') }}" 
                class="flex items-center gap-2.5 min-w-0 hover:opacity-85 transition-opacity" 
                :class="sidebarCollapsed ? 'lg:justify-center' : ''"
-               :title="sidebarCollapsed ? ((auth()->user()?->name ?? 'المالك') + ' (تعديل الحساب وكلمة المرور)') : 'تعديل الحساب وكلمة المرور'">
+               :title="sidebarCollapsed ? '{{ addslashes(auth()->user()?->name ?? 'المالك') }} (تعديل الحساب وكلمة المرور)' : 'تعديل الحساب وكلمة المرور'">
                 <div class="w-9 h-9 sm:w-10 sm:h-10 rounded-full bg-amber-500/15 text-amber-600 dark:bg-amber-500/20 dark:text-amber-300 flex items-center justify-center font-black shrink-0 border border-amber-500/20">
                     {{ mb_substr(auth()->user()?->name ?? 'م', 0, 1) }}
                 </div>

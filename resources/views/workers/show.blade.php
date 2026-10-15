@@ -92,7 +92,7 @@
                             <td class="py-2.5 px-3 text-xs">{{ $job->workOrder?->order_number ?? 'عام' }}</td>
                             <td class="py-2.5 px-3 font-black text-emerald-600">{{ format_money($job->amount) }}</td>
                             <td class="py-2.5 px-3">
-                                <span class="px-2 py-0.5 rounded-lg text-xs font-bold {{ $job->status === 'included_in_payroll' ? 'bg-emerald-100 text-emerald-800' : 'bg-amber-100 text-amber-800' }}">
+                                <span class="px-2 py-0.5 rounded-lg text-xs font-bold {{ $job->status === 'included_in_payroll' ? 'bg-emerald-100 text-emerald-800 dark:bg-emerald-950/40 dark:text-emerald-300' : 'bg-amber-100 text-amber-800 dark:bg-amber-950/40 dark:text-amber-300' }}">
                                     {{ $job->status === 'included_in_payroll' ? 'تم الصرف بالمسير' : 'مستحق في الراتب القادم' }}
                                 </span>
                             </td>
@@ -128,7 +128,7 @@
                             <td class="py-2.5 px-3 font-black text-rose-600">{{ format_money($adv->amount) }}</td>
                             <td class="py-2.5 px-3 text-xs">{{ $adv->cashBox?->name }}</td>
                             <td class="py-2.5 px-3">
-                                <span class="px-2 py-0.5 rounded-lg text-xs font-bold {{ $adv->status === 'deducted' ? 'bg-slate-100 text-slate-800' : 'bg-rose-100 text-rose-800' }}">
+                                <span class="px-2 py-0.5 rounded-lg text-xs font-bold {{ $adv->status === 'deducted' ? 'bg-slate-100 text-slate-700 dark:bg-slate-800 dark:text-slate-300' : 'bg-rose-100 text-rose-800 dark:bg-rose-950/40 dark:text-rose-300' }}">
                                     {{ $adv->status === 'deducted' ? 'تم الخصم بالمسير' : 'معلقة (مطلوبة)' }}
                                 </span>
                             </td>

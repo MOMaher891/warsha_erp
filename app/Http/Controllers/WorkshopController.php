@@ -73,10 +73,25 @@ class WorkshopController extends Controller
     public function show(ExternalWorkshop $workshop)
     {
         $workshop->load(['subcontractJobs.workOrder', 'payments.cashBox']);
-        $orders = WorkOrder::where('status', '!=', 'cancelled')->orderBy('order_number')->get();
+        $orders = WorkOrder::with(['items', 'customer'])->where('status', '!=', 'cancelled')->orderBy('order_number')->get();
         $cashBoxes = CashBox::where('is_active', true)->get();
 
-        return view('workshops.show', compact('workshop', 'orders', 'cashBoxes'));
+        $ordersJson = $orders->map(function ($o) {
+            return [
+                'id'            => $o->id,
+                'order_number'  => $o->order_number,
+                'customer_name' => $o->customer?->name ?? 'عميل نقدي',
+                'items'         => $o->items->map(function ($it) {
+                    return [
+                        'id'        => $it->id,
+                        'item_name' => $it->item_name,
+                        'quantity'  => (float) $it->quantity,
+                    ];
+                })->values(),
+            ];
+        })->values();
+
+        return view('workshops.show', compact('workshop', 'orders', 'ordersJson', 'cashBoxes'));
     }
 
     public function storeJob(Request $request, ExternalWorkshop $workshop)

@@ -27,7 +27,7 @@ class PaymentService
      */
     public function recordCustomerPayment(
         ?WorkOrder $order,
-        Customer $customer,
+        ?Customer $customer,
         float $amount,
         string $paymentType,
         CashBox $cashBox,
@@ -52,7 +52,8 @@ class PaymentService
             $payNumber = 'PAY-' . date('Ymd') . '-' . str_pad($count, 4, '0', STR_PAD_LEFT);
 
             // Record income in treasury
-            $desc = "تحصيل من العميل {$customer->name} - " . match($paymentType) {
+            $customerName = $customer ? $customer->name : ($order ? "أمر شغل {$order->order_number} (عميل نقدي)" : 'عميل نقدي');
+            $desc = "تحصيل من العميل {$customerName} - " . match($paymentType) {
                 'order_deposit'   => "عربون أمر شغل " . ($order ? $order->order_number : ''),
                 'order_remainder' => "دفعة أمر شغل " . ($order ? $order->order_number : ''),
                 'installment'     => "سداد قسط " . ($installment ? "#{$installment->installment_number}" : ''),
@@ -63,7 +64,7 @@ class PaymentService
                 $cashBox,
                 $amount,
                 $paymentType,
-                $order ? $order->id : $customer->id,
+                $order ? $order->id : ($customer ? $customer->id : null),
                 $desc,
                 $paymentDate
             );
@@ -72,7 +73,7 @@ class PaymentService
             $payment = Payment::create([
                 'payment_number'          => $payNumber,
                 'work_order_id'           => $order?->id,
-                'customer_id'             => $customer->id,
+                'customer_id'             => $customer?->id,
                 'installment_id'          => $installment?->id,
                 'payment_type'            => $paymentType,
                 'amount'                  => $amount,
@@ -85,7 +86,9 @@ class PaymentService
             ]);
 
             // Update Customer running balance (reducing "عليه" balance)
-            $customer->decrement('balance', $amount);
+            if ($customer) {
+                $customer->decrement('balance', $amount);
+            }
 
             // Update WorkOrder if linked
             if ($order) {
@@ -115,7 +118,7 @@ class PaymentService
                 $installment->save();
             }
 
-            audit_log('payment', 'customers', $payment, "تسجيل دفعة من العميل {$customer->name} بقيمة {$amount} ج.م في صندوق {$cashBox->name}");
+            audit_log('payment', 'customers', $payment, "تسجيل دفعة من العميل {$customerName} بقيمة {$amount} ج.م في صندوق {$cashBox->name}");
 
             return $payment;
         });

@@ -77,7 +77,7 @@
                         <tr class="hover:bg-slate-50 dark:hover:bg-slate-800/40">
                             <td class="py-2.5 px-3 font-mono text-xs">{{ $m->created_at->format('Y-m-d H:i') }}</td>
                             <td class="py-2.5 px-3 font-bold text-xs">
-                                <span class="px-2 py-0.5 rounded-lg {{ in_array($m->movement_type, ['purchase_in', 'return']) ? 'bg-emerald-100 text-emerald-800' : 'bg-slate-100 text-slate-800' }}">
+                                <span class="px-2 py-0.5 rounded-lg {{ in_array($m->movement_type, ['purchase_in', 'return']) ? 'bg-emerald-100 text-emerald-800 dark:bg-emerald-950/40 dark:text-emerald-300' : 'bg-slate-100 text-slate-700 dark:bg-slate-800 dark:text-slate-300' }}">
                                     {{ $m->typeLabel() }}
                                 </span>
                             </td>

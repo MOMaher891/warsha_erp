@@ -168,7 +168,7 @@
                             <tr>
                                 <td class="py-2.5 px-3 font-bold">{{ $mat->material_name }}</td>
                                 <td class="py-2.5 px-3">
-                                    <span class="text-xs font-bold px-2 py-0.5 rounded-lg {{ $mat->source === 'custody' ? 'bg-purple-100 text-purple-800' : 'bg-slate-100 text-slate-800' }}">
+                                    <span class="text-xs font-bold px-2 py-0.5 rounded-lg {{ $mat->source === 'custody' ? 'bg-purple-100 text-purple-800 dark:bg-purple-900/40 dark:text-purple-300' : 'bg-slate-100 text-slate-700 dark:bg-slate-800 dark:text-slate-300' }}">
                                         {{ $mat->source === 'custody' ? 'أمانة خشب شركة' : 'مخزن الورشة' }}
                                     </span>
                                 </td>

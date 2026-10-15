@@ -1,7 +1,7 @@
 @extends('layouts.app')
 
 @section('content')
-<div class="space-y-6" x-data="{ jobModalOpen: false, payModalOpen: false }">
+<div class="space-y-6" x-data="workshopApp()">
 
     <div class="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
         <div>
@@ -95,94 +95,239 @@
     </div>
 
     <!-- ASSIGN JOB MODAL -->
-    <div x-show="jobModalOpen" class="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/60 backdrop-blur-xs p-4" style="display: none;">
-        <div class="theme-bg-surface border theme-border rounded-3xl max-w-md w-full p-6 space-y-4 shadow-2xl" @click.away="jobModalOpen = false">
-            <h3 class="text-lg font-black text-primary-var">إسناد خدمة / مهمة للورشة الخارجية</h3>
+    <div x-show="jobModalOpen" class="fixed inset-0 z-50 overflow-y-auto bg-slate-900/60 backdrop-blur-xs p-3 sm:p-6" style="display: none;" @click.self="jobModalOpen = false">
+        <div class="min-h-full flex items-center justify-center py-4 sm:py-6" @click.self="jobModalOpen = false">
+            <div class="theme-bg-surface border theme-border rounded-3xl max-w-2xl w-full p-4 sm:p-7 space-y-4 shadow-2xl my-auto">
+                <div class="flex items-center justify-between border-b theme-border pb-3">
+                    <div>
+                        <h3 class="text-base sm:text-lg font-black text-primary-var">إسناد خدمة / مهمة للورشة الخارجية</h3>
+                        <p class="text-[11px] sm:text-xs theme-text-muted mt-0.5">تحديد بنود أمر الشغل وأجر كل قطعة لحساب الإجمالي تلقائياً</p>
+                    </div>
+                    <button type="button" @click="jobModalOpen = false" class="w-8 h-8 rounded-full flex items-center justify-center text-slate-400 hover:text-slate-600 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800 text-base font-bold transition-colors">✕</button>
+                </div>
             
             <form action="{{ route('workshops.store_job', $workshop->id) }}" method="POST" class="space-y-4">
                 @csrf
-                <div>
-                    <label class="block text-xs font-bold mb-1">بيان الخدمة المنفذة <span class="text-rose-500">*</span></label>
-                    <input type="text" name="service_description" required placeholder="مثال: دهان لاكيه 4 أبواب، خرط 8 رجول سرير..." class="w-full h-11 px-3 rounded-xl border theme-border bg-slate-50 dark:bg-slate-800 text-sm font-semibold">
-                </div>
 
-                <div class="grid grid-cols-2 gap-3">
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-4">
                     <div>
-                        <label class="block text-xs font-bold mb-1">أجر الخدمة (ج.م) <span class="text-rose-500">*</span></label>
-                        <input type="number" step="0.01" min="0.01" name="cost_amount" required placeholder="0.00" class="w-full h-11 px-3 rounded-xl border theme-border bg-slate-50 dark:bg-slate-800 text-sm font-black text-rose-600">
-                    </div>
-                    <div>
-                        <label class="block text-xs font-bold mb-1">التاريخ</label>
-                        <input type="date" name="date" value="{{ date('Y-m-d') }}" required class="w-full h-11 px-3 rounded-xl border theme-border bg-slate-50 dark:bg-slate-800 text-sm font-semibold">
-                    </div>
-                </div>
-
-                <div>
-                    <label class="block text-xs font-bold mb-1">ربط بأمر شغل عميل (اختياري)</label>
-                    <select name="work_order_id" class="w-full h-11 px-3 rounded-xl border theme-border bg-slate-50 dark:bg-slate-800 text-xs font-semibold">
-                        <option value="">-- خدمة عامة للورشة --</option>
-                        @foreach($orders as $o)
-                            <option value="{{ $o->id }}">{{ $o->order_number }} - {{ $o->customer?->name }}</option>
-                        @endforeach
-                    </select>
-                </div>
-
-                <div>
-                    <label class="block text-xs font-bold mb-1">ملاحظات</label>
-                    <input type="text" name="notes" placeholder="ملاحظات تشغيلية..." class="w-full h-11 px-3 rounded-xl border theme-border bg-slate-50 dark:bg-slate-800 text-sm font-semibold">
-                </div>
-
-                <div class="flex gap-2 pt-2">
-                    <button type="submit" class="btn-primary flex-1 h-12 rounded-xl font-bold text-sm">تسجيل المهمة وإثبات الاستحقاق</button>
-                    <button type="button" @click="jobModalOpen = false" class="px-5 h-12 rounded-xl border theme-border text-sm font-bold">إلغاء</button>
-                </div>
-            </form>
-        </div>
-    </div>
-
-    <!-- WORKSHOP PAYMENT MODAL -->
-    <div x-show="payModalOpen" class="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/60 backdrop-blur-xs p-4" style="display: none;">
-        <div class="theme-bg-surface border theme-border rounded-3xl max-w-md w-full p-6 space-y-4 shadow-2xl" @click.away="payModalOpen = false">
-            <h3 class="text-lg font-black text-emerald-600">سداد مستحقات للورشة الخارجية</h3>
-            
-            <form action="{{ route('workshops.record_payment', $workshop->id) }}" method="POST" class="space-y-4">
-                @csrf
-                <div>
-                    <label class="block text-xs font-bold mb-1">المبلغ المسدد (ج.م) <span class="text-rose-500">*</span></label>
-                    <input type="number" step="0.01" min="0.01" name="amount" required placeholder="0.00" class="w-full h-12 px-4 rounded-xl border theme-border bg-slate-50 dark:bg-slate-800 text-base font-black text-emerald-600">
-                </div>
-
-                <div class="grid grid-cols-2 gap-3">
-                    <div>
-                        <label class="block text-xs font-bold mb-1">الخزينة المنصرف منها</label>
-                        <select name="cash_box_id" required class="w-full h-11 px-3 rounded-xl border theme-border bg-slate-50 dark:bg-slate-800 text-xs font-semibold">
-                            @foreach($cashBoxes as $box)
-                                <option value="{{ $box->id }}">{{ $box->name }}</option>
+                        <label class="block text-xs font-bold mb-1.5">ربط بأمر شغل عميل (اختياري)</label>
+                        <select name="work_order_id" x-model="selectedOrderId" @change="onOrderChange()" class="w-full h-11 px-3 rounded-xl border theme-border bg-slate-50 dark:bg-slate-800 text-xs font-semibold">
+                            <option value="">-- خدمة عامة للورشة --</option>
+                            @foreach($orders as $o)
+                                <option value="{{ $o->id }}">{{ $o->order_number }} - {{ $o->customer?->name ?? 'عميل نقدي' }}</option>
                             @endforeach
                         </select>
                     </div>
+
                     <div>
-                        <label class="block text-xs font-bold mb-1">طريقة السداد</label>
-                        <select name="payment_method" required class="w-full h-11 px-3 rounded-xl border theme-border bg-slate-50 dark:bg-slate-800 text-xs font-semibold">
-                            <option value="cash">نقدي (كاش)</option>
-                            <option value="bank_transfer">تحويل بنكي</option>
-                            <option value="wallet">محفظة / إنستاباي</option>
-                        </select>
+                        <label class="block text-xs font-bold mb-1.5">تاريخ تسجيل المهمة</label>
+                        <input type="date" name="date" x-model="jobDate" required class="w-full h-11 px-3 rounded-xl border theme-border bg-slate-50 dark:bg-slate-800 text-sm font-semibold">
                     </div>
                 </div>
 
-                <div>
-                    <label class="block text-xs font-bold mb-1">ملاحظات السداد</label>
-                    <input type="text" name="notes" placeholder="دفعة تحت الحساب، تسوية أجور دهانات..." class="w-full h-11 px-3 rounded-xl border theme-border bg-slate-50 dark:bg-slate-800 text-sm font-semibold">
+                <!-- ITEMS BREAKDOWN TABLE (Calculates Cost * Qty) -->
+                <div class="border theme-border rounded-2xl p-3 sm:p-4 bg-slate-50/50 dark:bg-slate-800/30 space-y-3">
+                    <div class="flex items-center justify-between gap-2">
+                        <div>
+                            <span class="text-xs font-black text-slate-800 dark:text-slate-200">تفاصيل بنود ومصنعية الورشة</span>
+                            <span class="text-[11px] theme-text-muted block">حدد أجر القطعة وسيقوم النظام بالحساب تلقائياً</span>
+                        </div>
+                        <button type="button" @click="addItem()" class="shrink-0 px-3 py-1.5 rounded-xl bg-amber-500/10 text-amber-600 dark:text-amber-400 hover:bg-amber-500/20 text-xs font-bold transition-colors flex items-center gap-1">
+                            <span>+</span>
+                            <span>إضافة بند</span>
+                        </button>
+                    </div>
+
+                    <div class="space-y-3">
+                        <template x-for="(item, idx) in jobItems" :key="idx">
+                            <div class="bg-white dark:bg-slate-800 p-3 sm:p-3.5 rounded-2xl border theme-border shadow-xs space-y-2.5 transition-all">
+                                <!-- Card Header: Index and Remove Button -->
+                                <div class="flex items-center justify-between">
+                                    <div class="flex items-center gap-1.5">
+                                        <span class="w-5 h-5 rounded-md bg-amber-500/15 text-amber-600 dark:text-amber-400 text-[11px] font-black flex items-center justify-center font-mono" x-text="idx + 1"></span>
+                                        <span class="text-[11px] font-bold text-slate-700 dark:text-slate-300">اسم الصنف أو البند</span>
+                                    </div>
+                                    <button type="button" @click="removeItem(idx)" x-show="jobItems.length > 1" class="text-rose-500 hover:text-rose-700 dark:hover:text-rose-400 px-2 py-0.5 rounded-lg hover:bg-rose-50 dark:hover:bg-rose-950/40 text-[11px] font-bold transition-colors flex items-center gap-1" title="حذف">
+                                        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path></svg>
+                                        <span>حذف</span>
+                                    </button>
+                                </div>
+
+                                <!-- Item Name Input -->
+                                <div>
+                                    <input type="text" x-model="item.item_name" @input="updateTotals()" required placeholder="مثال: شباك، باب، دولاب، كرسي..." class="w-full h-10 px-3 rounded-xl border theme-border bg-slate-50 dark:bg-slate-700/50 text-xs font-semibold focus:ring-2 focus:ring-amber-500/20">
+                                </div>
+
+                                <!-- Quantity, Unit Cost, and Line Total in Responsive Grid -->
+                                <div class="grid grid-cols-2 sm:grid-cols-3 gap-2.5 pt-0.5">
+                                    <div>
+                                        <label class="block text-[10px] font-bold theme-text-muted mb-1 text-center sm:text-right">العدد / الكمية</label>
+                                        <input type="number" step="0.01" min="0.01" x-model.number="item.quantity" @input="updateTotals()" required class="w-full h-9 px-2 rounded-xl border theme-border bg-slate-50 dark:bg-slate-700/50 text-xs font-bold text-center">
+                                    </div>
+
+                                    <div>
+                                        <label class="block text-[10px] font-bold theme-text-muted mb-1 text-center sm:text-right">أجر القطعة (ج.م)</label>
+                                        <input type="number" step="0.01" min="0" x-model.number="item.unit_cost" @input="updateTotals()" required placeholder="0.00" class="w-full h-9 px-2 rounded-xl border theme-border bg-slate-50 dark:bg-slate-700/50 text-xs font-bold text-center text-slate-900 dark:text-white font-mono">
+                                    </div>
+
+                                    <div class="col-span-2 sm:col-span-1 flex items-center justify-between sm:flex-col sm:justify-center px-3 py-2 sm:py-1 rounded-xl bg-slate-100 dark:bg-slate-900/60 border theme-border">
+                                        <span class="text-[10px] font-bold text-slate-600 dark:text-slate-400">إجمالي البند:</span>
+                                        <span class="text-xs font-black text-slate-900 dark:text-white font-mono" x-text="((item.quantity || 0) * (item.unit_cost || 0)).toFixed(2) + ' ج.م'"></span>
+                                    </div>
+                                </div>
+                            </div>
+                        </template>
+                    </div>
+
+                    <!-- TOTAL DISPLAY BOX -->
+                    <div class="p-3.5 sm:p-4 rounded-2xl bg-slate-900 text-white dark:bg-slate-950 border border-slate-700/80 shadow-md flex items-center justify-between gap-3">
+                        <div>
+                            <div class="flex items-center gap-1.5">
+                                <span class="w-2 h-2 rounded-full bg-amber-400"></span>
+                                <span class="text-xs sm:text-sm font-black text-white">إجمالي مصنعية الورشة:</span>
+                            </div>
+                            <span class="text-[10px] sm:text-[11px] text-slate-300 dark:text-slate-400 block mt-0.5">مجموع (العدد × أجر القطعة) لكافة البنود</span>
+                        </div>
+                        <div class="text-left shrink-0 font-mono">
+                            <span class="text-xl sm:text-2xl font-black text-amber-400" x-text="costAmount.toFixed(2)"></span>
+                            <span class="text-xs sm:text-sm font-bold text-slate-300 mr-1">ج.م</span>
+                        </div>
+                    </div>
                 </div>
 
-                <div class="flex gap-2 pt-2">
-                    <button type="submit" class="w-full h-12 rounded-xl font-bold text-sm bg-emerald-600 hover:bg-emerald-700 text-white">تأكيد سداد المبلغ للورشة</button>
-                    <button type="button" @click="payModalOpen = false" class="px-5 h-12 rounded-xl border theme-border text-sm font-bold">إلغاء</button>
+                <!-- Hidden cost_amount that receives calculated sum -->
+                <input type="hidden" name="cost_amount" :value="costAmount">
+
+                <div>
+                    <label class="block text-xs font-bold mb-1">بيان وتفاصيل الخدمة المسجلة <span class="text-rose-500">*</span></label>
+                    <input type="text" name="service_description" x-model="serviceDescription" required placeholder="مثال: دهان لاكيه 4 أبواب، تصنيع شباكين..." class="w-full h-11 px-3 rounded-xl border theme-border bg-slate-50 dark:bg-slate-800 text-xs font-semibold">
+                    <span class="text-[11px] theme-text-muted mt-0.5 block">يتم تعبئته تلقائياً من البنود أعلاه، ويمكنك تعديله يدوياً إذا رغبت.</span>
+                </div>
+
+                <div>
+                    <label class="block text-xs font-bold mb-1">ملاحظات تشغيلية</label>
+                    <input type="text" name="notes" x-model="jobNotes" placeholder="تعليمات خاصة، شروط التسليم، مواصفات..." class="w-full h-11 px-3 rounded-xl border theme-border bg-slate-50 dark:bg-slate-800 text-sm font-semibold">
+                </div>
+
+                <div class="flex flex-col-reverse sm:flex-row gap-2 pt-2">
+                    <button type="button" @click="jobModalOpen = false" class="h-11 sm:h-12 px-5 rounded-xl border theme-border text-sm font-bold">إلغاء</button>
+                    <button type="submit" :disabled="costAmount <= 0" class="btn-primary flex-1 h-11 sm:h-12 rounded-xl font-bold text-xs sm:text-sm disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-1">
+                        <span>تسجيل المهمة وإثبات الاستحقاق (</span>
+                        <span x-text="costAmount.toFixed(2) + ' ج.م'"></span>
+                        <span>)</span>
+                    </button>
                 </div>
             </form>
         </div>
     </div>
+</div>
 
+    <!-- WORKSHOP PAYMENT MODAL -->
+    <div x-show="payModalOpen" class="fixed inset-0 z-50 overflow-y-auto bg-slate-900/60 backdrop-blur-xs p-3 sm:p-6" style="display: none;" @click.self="payModalOpen = false">
+        <div class="min-h-full flex items-center justify-center py-4" @click.self="payModalOpen = false">
+            <div class="theme-bg-surface border theme-border rounded-3xl max-w-md w-full p-5 sm:p-6 space-y-4 shadow-2xl my-auto">
+                <div class="flex items-center justify-between border-b theme-border pb-3">
+                    <h3 class="text-base sm:text-lg font-black text-emerald-600">سداد مستحقات للورشة الخارجية</h3>
+                    <button type="button" @click="payModalOpen = false" class="w-8 h-8 rounded-full flex items-center justify-center text-slate-400 hover:text-slate-600 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800 text-base font-bold transition-colors">✕</button>
+                </div>
+                
+                <form action="{{ route('workshops.record_payment', $workshop->id) }}" method="POST" class="space-y-4">
+                    @csrf
+                    <div>
+                        <label class="block text-xs font-bold mb-1">المبلغ المسدد (ج.م) <span class="text-rose-500">*</span></label>
+                        <input type="number" step="0.01" min="0.01" name="amount" required placeholder="0.00" class="w-full h-12 px-4 rounded-xl border theme-border bg-slate-50 dark:bg-slate-800 text-base font-black text-emerald-600">
+                    </div>
+
+                    <div class="grid grid-cols-2 gap-3">
+                        <div>
+                            <label class="block text-xs font-bold mb-1">الخزينة المنصرف منها</label>
+                            <select name="cash_box_id" required class="w-full h-11 px-3 rounded-xl border theme-border bg-slate-50 dark:bg-slate-800 text-xs font-semibold">
+                                @foreach($cashBoxes as $box)
+                                    <option value="{{ $box->id }}">{{ $box->name }}</option>
+                                @endforeach
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold mb-1">طريقة السداد</label>
+                            <select name="payment_method" required class="w-full h-11 px-3 rounded-xl border theme-border bg-slate-50 dark:bg-slate-800 text-xs font-semibold">
+                                <option value="cash">نقدي (كاش)</option>
+                                <option value="bank_transfer">تحويل بنكي</option>
+                                <option value="wallet">محفظة / إنستاباي</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-bold mb-1">ملاحظات السداد</label>
+                        <input type="text" name="notes" placeholder="دفعة تحت الحساب، تسوية أجور دهانات..." class="w-full h-11 px-3 rounded-xl border theme-border bg-slate-50 dark:bg-slate-800 text-sm font-semibold">
+                    </div>
+
+                    <div class="flex flex-col-reverse sm:flex-row gap-2 pt-2">
+                        <button type="button" @click="payModalOpen = false" class="h-11 sm:h-12 px-5 rounded-xl border theme-border text-sm font-bold">إلغاء</button>
+                        <button type="submit" class="flex-1 h-11 sm:h-12 rounded-xl font-bold text-sm bg-emerald-600 hover:bg-emerald-700 text-white">تأكيد سداد المبلغ للورشة</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+<script>
+    function workshopApp() {
+        return {
+            jobModalOpen: false,
+            payModalOpen: false,
+            orders: @json($ordersJson ?? []),
+            selectedOrderId: '',
+            serviceDescription: '',
+            costAmount: 0,
+            jobDate: '{{ date('Y-m-d') }}',
+            jobNotes: '',
+            jobItems: [
+                { item_name: '', quantity: 1, unit_cost: 0 }
+            ],
+            onOrderChange() {
+                if (!this.selectedOrderId) {
+                    return;
+                }
+                const order = this.orders.find(o => String(o.id) === String(this.selectedOrderId));
+                if (order && order.items && order.items.length > 0) {
+                    this.jobItems = order.items.map(it => ({
+                        item_name: it.item_name,
+                        quantity: parseFloat(it.quantity) || 1,
+                        unit_cost: 0
+                    }));
+                } else {
+                    this.jobItems = [{ item_name: '', quantity: 1, unit_cost: 0 }];
+                }
+                this.updateTotals();
+            },
+            addItem() {
+                this.jobItems.push({ item_name: '', quantity: 1, unit_cost: 0 });
+                this.updateTotals();
+            },
+            removeItem(index) {
+                if (this.jobItems.length > 1) {
+                    this.jobItems.splice(index, 1);
+                    this.updateTotals();
+                }
+            },
+            updateTotals() {
+                let total = 0;
+                const parts = [];
+                this.jobItems.forEach(it => {
+                    const qty = parseFloat(it.quantity) || 0;
+                    const cost = parseFloat(it.unit_cost) || 0;
+                    total += (qty * cost);
+                    if (it.item_name && it.item_name.trim()) {
+                        parts.push(`${it.item_name} (عدد ${qty} × ${cost} ج.م)`);
+                    }
+                });
+                this.costAmount = total > 0 ? parseFloat(total.toFixed(2)) : 0;
+                this.serviceDescription = parts.length > 0 ? parts.join(' + ') : '';
+            }
+        };
+    }
+</script>
 </div>
 @endsection

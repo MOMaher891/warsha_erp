@@ -14,9 +14,19 @@
             </div>
             <p class="theme-text-muted text-sm mt-1">كرت الصنف التفصيلي — حركة الوارد والمنصرف والهالك والتكلفة</p>
         </div>
-        <a href="{{ route('inventory.index') }}" class="px-4 py-2 rounded-xl border theme-border font-bold text-sm hover:bg-slate-100 dark:hover:bg-slate-800">
-            ← عودة للمخزن
-        </a>
+        <div class="flex items-center gap-2">
+            <form action="{{ route('inventory.destroy', $item->id) }}" method="POST" onsubmit="return confirm('هل أنت متأكد من حذف الصنف ({{ addslashes($item->name) }}) من المخزن؟');" class="inline">
+                @csrf
+                @method('DELETE')
+                <button type="submit" class="px-4 py-2 rounded-xl border border-rose-200 dark:border-rose-900/60 bg-rose-50/60 dark:bg-rose-950/30 text-rose-600 dark:text-rose-400 hover:bg-rose-100 dark:hover:bg-rose-900/40 font-bold text-sm flex items-center gap-1.5 transition-colors">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path></svg>
+                    <span>حذف الصنف</span>
+                </button>
+            </form>
+            <a href="{{ route('inventory.index') }}" class="px-4 py-2 rounded-xl border theme-border font-bold text-sm hover:bg-slate-100 dark:hover:bg-slate-800">
+                ← عودة للمخزن
+            </a>
+        </div>
     </div>
 
     <!-- Metrics -->

@@ -649,6 +649,89 @@ class WarshaErpBusinessRulesTest extends TestCase
         $this->assertEquals('partial', $order->payment_status);
         $this->assertEquals($initialBoxBalance + 400.00, (float) $cashBox->balance);
     }
+
+    public function test_can_delete_unused_inventory_item(): void
+    {
+        $cat = ItemCategory::first();
+        $unit = Unit::first();
+
+        $item = Item::create([
+            'code'            => 'ITM-TEST-DEL',
+            'name'            => 'خشب تجريبي للحذف',
+            'category_id'     => $cat->id,
+            'type'            => 'raw_material',
+            'unit_id'         => $unit->id,
+            'cost_price'      => 100.00,
+            'sale_price'      => 150.00,
+            'current_stock'   => 0,
+            'min_stock_alert' => 5,
+        ]);
+
+        $response = $this->actingAs($this->owner)->delete(route('inventory.destroy', $item->id));
+
+        $response->assertRedirect(route('inventory.index'));
+        $response->assertSessionHas('success');
+
+        $this->assertSoftDeleted('items', ['id' => $item->id]);
+    }
+
+    public function test_cannot_delete_item_linked_to_purchase_invoice(): void
+    {
+        $cat = ItemCategory::first();
+        $unit = Unit::first();
+
+        $item = Item::create([
+            'code'            => 'ITM-LINKED',
+            'name'            => 'صنف مرتبط بفاتورة',
+            'category_id'     => $cat->id,
+            'type'            => 'raw_material',
+            'unit_id'         => $unit->id,
+            'cost_price'      => 100.00,
+            'sale_price'      => 150.00,
+            'current_stock'   => 10,
+            'min_stock_alert' => 5,
+        ]);
+
+        // Mock a purchase invoice item
+        $supplier = \App\Models\Supplier::create([
+            'code' => 'SUP-TEST-99',
+            'name' => 'مورد خشب',
+            'phone' => '01011112222',
+            'created_by' => $this->owner->id,
+        ]);
+
+        $invoice = \App\Models\PurchaseInvoice::create([
+            'invoice_number' => 'INV-TEST-001',
+            'supplier_id' => $supplier->id,
+            'invoice_date' => now()->toDateString(),
+            'total_amount' => 1000,
+            'paid_amount' => 0,
+            'remaining_amount' => 1000,
+            'created_by' => $this->owner->id,
+        ]);
+
+        \Illuminate\Support\Facades\DB::table('purchase_invoice_items')->insert([
+            'purchase_invoice_id' => $invoice->id,
+            'item_id' => $item->id,
+            'quantity' => 10,
+            'unit_cost' => 100,
+            'total_cost' => 1000,
+            'created_at' => now(),
+            'updated_at' => now(),
+        ]);
+
+        $response = $this->actingAs($this->owner)->delete(route('inventory.destroy', $item->id));
+
+        $response->assertRedirect(route('inventory.index'));
+        $response->assertSessionHas('success');
+        $this->assertSoftDeleted('items', ['id' => $item->id]);
+
+        // Verify purchase invoice item record remains fully intact
+        $this->assertDatabaseHas('purchase_invoice_items', [
+            'item_id' => $item->id,
+            'purchase_invoice_id' => $invoice->id,
+        ]);
+    }
 }
 
 

@@ -81,7 +81,7 @@ Route::middleware('auth')->group(function () {
     // Inventory (المخزن والخامات)
     Route::get('/inventory/stocktake/create', [InventoryController::class, 'stocktake'])->name('inventory.stocktake');
     Route::post('/inventory/stocktake', [InventoryController::class, 'storeStocktake'])->name('inventory.stocktake.store');
-    Route::resource('inventory', InventoryController::class)->only(['index', 'create', 'store', 'show']);
+    Route::resource('inventory', InventoryController::class)->parameters(['inventory' => 'item'])->only(['index', 'create', 'store', 'show', 'destroy']);
     Route::post('/inventory/{item}/movement', [InventoryController::class, 'addMovement'])->name('inventory.movement');
 
     // Custody Stock (أمانات خشب الشركات)

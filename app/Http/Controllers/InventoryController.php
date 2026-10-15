@@ -217,4 +217,21 @@ class InventoryController extends Controller
 
         return back()->with('success', 'تم تسجيل حركة المخزن بنجاح.');
     }
+
+    public function destroy($item)
+    {
+        if (!($item instanceof Item)) {
+            $item = Item::findOrFail($item);
+        }
+
+        $itemName = $item->name;
+        $itemCode = $item->code;
+
+        // Safe soft-delete: hides from inventory without breaking historical relations
+        $item->delete();
+
+        audit_log('delete', 'inventory', $item, "حذف الصنف {$itemName} ({$itemCode}) من المخزن");
+
+        return redirect()->route('inventory.index')->with('success', "تم حذف الصنف '{$itemName}' بنجاح.");
+    }
 }

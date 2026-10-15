@@ -126,10 +126,18 @@
                     </div>
                 </div>
 
-                <div class="pt-1">
-                    <a href="{{ route('inventory.show', $itm->id) }}" class="btn-primary w-full py-2.5 rounded-xl text-xs font-bold text-center block">
+                <div class="pt-1 flex items-center gap-2">
+                    <a href="{{ route('inventory.show', $itm->id) }}" class="btn-primary flex-1 py-2.5 rounded-xl text-xs font-bold text-center block">
                         عرض كرت الصنف وحركاته 📦
                     </a>
+                    <form action="{{ route('inventory.destroy', $itm->id) }}" method="POST" onsubmit="return confirm('هل أنت متأكد من حذف الصنف ({{ addslashes($itm->name) }}) من المخزن؟');" class="inline">
+                        @csrf
+                        @method('DELETE')
+                        <button type="submit" class="h-10 px-3 rounded-xl border border-rose-200 dark:border-rose-900/60 bg-rose-50/60 dark:bg-rose-950/30 text-rose-600 dark:text-rose-400 hover:bg-rose-100 text-xs font-bold flex items-center justify-center gap-1 transition-colors" title="حذف الصنف">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path></svg>
+                            <span>حذف</span>
+                        </button>
+                    </form>
                 </div>
             </div>
         @empty
@@ -192,10 +200,21 @@
                             <td class="py-3.5 px-4 font-mono text-xs text-slate-400">
                                 {{ format_qty($itm->min_stock_alert, $itm->unit?->name) }}
                             </td>
-                            <td class="py-3.5 px-4 text-center">
-                                <a href="{{ route('inventory.show', $itm->id) }}" class="btn-primary px-3 py-1.5 rounded-xl text-xs font-bold inline-block">
-                                    كرت الصنف 📦
-                                </a>
+                            <td class="py-3.5 px-3 text-center whitespace-nowrap">
+                                <div class="flex items-center justify-center gap-1.5">
+                                    <a href="{{ route('inventory.show', $itm->id) }}" class="btn-primary px-2.5 py-1.5 rounded-xl text-xs font-bold inline-flex items-center gap-1" title="عرض كرت الصنف">
+                                        <span>كرت الصنف</span>
+                                        <span>📦</span>
+                                    </a>
+                                    <form action="{{ route('inventory.destroy', $itm->id) }}" method="POST" onsubmit="return confirm('هل أنت متأكد من حذف الصنف ({{ addslashes($itm->name) }}) من المخزن؟');" class="inline">
+                                        @csrf
+                                        @method('DELETE')
+                                        <button type="submit" class="px-2.5 py-1.5 rounded-xl border border-rose-200 dark:border-rose-900/60 bg-rose-50 dark:bg-rose-950/40 text-rose-600 dark:text-rose-400 hover:bg-rose-100 text-xs font-bold inline-flex items-center gap-1 transition-colors" title="حذف الصنف">
+                                            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path></svg>
+                                            <span>حذف</span>
+                                        </button>
+                                    </form>
+                                </div>
                             </td>
                         </tr>
                     @empty

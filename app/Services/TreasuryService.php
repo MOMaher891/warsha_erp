@@ -174,4 +174,58 @@ class TreasuryService
             return $closing;
         });
     }
+
+    /**
+     * Adjust the balance of a cash box.
+     */
+    public function adjustBalance(CashBox $cashBox, float $newBalance, ?string $reason = null): ?TreasuryTransaction
+    {
+        return DB::transaction(function () use ($cashBox, $newBalance, $reason) {
+            $oldBalance = (float) $cashBox->balance;
+            $diff = round($newBalance - $oldBalance, 2);
+
+            if (abs($diff) < 0.001) {
+                return null;
+            }
+
+            $date = Carbon::today()->toDateString();
+            $count = TreasuryTransaction::whereDate('created_at', Carbon::today())->count() + 1;
+            $trxNumber = 'TRX-' . date('Ymd') . '-' . str_pad($count, 4, '0', STR_PAD_LEFT);
+            $reasonText = $reason ? trim($reason) : 'تسوية وتعديل رصيد';
+
+            if ($diff > 0) {
+                $trx = TreasuryTransaction::create([
+                    'transaction_number' => $trxNumber,
+                    'cash_box_id'        => $cashBox->id,
+                    'type'               => 'income',
+                    'amount'             => $diff,
+                    'source_type'        => 'adjustment',
+                    'source_id'          => $cashBox->id,
+                    'description'        => "تسوية رصيد ({$reasonText}) - زيادة رصيد بمقدار " . number_format($diff, 2) . " ج.م",
+                    'transaction_date'   => $date,
+                    'user_id'            => Auth::id(),
+                ]);
+            } else {
+                $absDiff = abs($diff);
+                $trx = TreasuryTransaction::create([
+                    'transaction_number' => $trxNumber,
+                    'cash_box_id'        => $cashBox->id,
+                    'type'               => 'expense',
+                    'amount'             => $absDiff,
+                    'source_type'        => 'adjustment',
+                    'source_id'          => $cashBox->id,
+                    'description'        => "تسوية رصيد ({$reasonText}) - خصم/تسوية بمقدار " . number_format($absDiff, 2) . " ج.م",
+                    'transaction_date'   => $date,
+                    'user_id'            => Auth::id(),
+                ]);
+            }
+
+            $cashBox->update(['balance' => $newBalance]);
+
+            audit_log('adjust_balance', 'treasury', $cashBox, "تسوية رصيد صندوق [{$cashBox->name}] من " . number_format($oldBalance, 2) . " إلى " . number_format($newBalance, 2) . " ج.م ({$reasonText})");
+
+            return $trx;
+        });
+    }
 }
+

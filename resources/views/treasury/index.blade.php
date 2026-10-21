@@ -1,7 +1,20 @@
 @extends('layouts.app')
 
 @section('content')
-<div class="space-y-6" x-data="{ transferModalOpen: false, closeDayModalOpen: false }">
+<div class="space-y-6" x-data="{ 
+    transferModalOpen: false, 
+    closeDayModalOpen: false, 
+    adjustModalOpen: false,
+    selectedBoxId: '{{ $cashBoxes->first()?->id }}',
+    selectedBoxName: '{{ $cashBoxes->first()?->name }}',
+    selectedBoxBalance: '{{ $cashBoxes->first()?->balance ?? 0 }}',
+    openAdjust(id, name, balance) {
+        this.selectedBoxId = id;
+        this.selectedBoxName = name;
+        this.selectedBoxBalance = balance;
+        this.adjustModalOpen = true;
+    }
+}">
 
     <div class="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
         <div>
@@ -13,7 +26,11 @@
                 <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
                 <span>تسجيل مصروف فوري</span>
             </a>
-            <div class="grid grid-cols-2 gap-2 sm:flex sm:items-center">
+            <div class="grid grid-cols-3 gap-2 sm:flex sm:items-center">
+                <button @click="openAdjust('{{ $cashBoxes->first()?->id }}', '{{ addslashes($cashBoxes->first()?->name ?? '') }}', '{{ $cashBoxes->first()?->balance ?? 0 }}')" class="theme-bg-surface hover:bg-slate-100 dark:hover:bg-slate-800 text-emerald-600 dark:text-emerald-400 border theme-border h-11 px-4 rounded-xl font-bold text-xs sm:text-sm flex items-center justify-center gap-2 shadow-xs whitespace-nowrap">
+                    <svg class="w-4 h-4 text-emerald-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/></svg>
+                    <span>تسوية / تعديل رصيد</span>
+                </button>
                 <button @click="transferModalOpen = true" class="theme-bg-surface hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-800 dark:text-slate-200 border theme-border h-11 px-4 rounded-xl font-bold text-xs sm:text-sm flex items-center justify-center gap-2 shadow-xs whitespace-nowrap">
                     <svg class="w-4 h-4 text-blue-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7h12m0 0l-4-4m4 4l-4 4m0 6H4m0 0l4 4m-4-4l4-4"/></svg>
                     <span>تحويل صناديق</span>
@@ -64,21 +81,40 @@
 
     <!-- Active Cash Boxes Cards -->
     <div class="space-y-3">
-        <h3 class="text-sm font-black theme-text-muted uppercase tracking-wider">أرصدة الصناديق والخزائن الحالية</h3>
+        <div class="flex items-center justify-between">
+            <h3 class="text-sm font-black theme-text-muted uppercase tracking-wider">أرصدة الصناديق والخزائن الحالية</h3>
+            <span class="text-xs font-bold theme-text-muted hidden sm:inline">انقر على "تعديل الرصيد" أو أيقونة ✏️ لتحديث رصيد أي حساب فوراً</span>
+        </div>
         <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
             @foreach($cashBoxes as $box)
-                <div class="p-5 rounded-3xl theme-bg-surface border theme-border">
+                <div class="p-5 rounded-3xl theme-bg-surface border theme-border relative group hover:border-emerald-500/40 transition-all shadow-xs">
                     <div class="flex items-center justify-between mb-2">
-                        <span class="font-bold text-sm">{{ $box->name }}</span>
-                        <span class="text-xs px-2 py-0.5 rounded-lg bg-slate-100 dark:bg-slate-800 theme-text-muted">
-                            {{ match($box->type) { 'bank_account' => 'بنك', 'wallet' => 'محفظة', default => 'درج نقدية' } }}
-                        </span>
+                        <span class="font-bold text-sm truncate" title="{{ $box->name }}">{{ $box->name }}</span>
+                        <div class="flex items-center gap-1.5 shrink-0">
+                            <span class="text-xs px-2 py-0.5 rounded-lg bg-slate-100 dark:bg-slate-800 theme-text-muted font-bold">
+                                {{ match($box->type) { 'bank_account' => 'بنك', 'wallet' => 'محفظة', default => 'درج نقدية' } }}
+                            </span>
+                            <button type="button" 
+                                    @click="openAdjust('{{ $box->id }}', '{{ addslashes($box->name) }}', '{{ (float)$box->balance }}')" 
+                                    class="p-1 rounded-lg text-slate-400 hover:text-emerald-600 hover:bg-emerald-50 dark:hover:bg-emerald-950/40 transition-all" 
+                                    title="تعديل رصيد {{ $box->name }}">
+                                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/></svg>
+                            </button>
+                        </div>
                     </div>
-                    <p class="text-2xl font-black text-slate-800 dark:text-slate-100">{{ format_money($box->balance) }}</p>
+                    <div class="flex items-baseline justify-between mt-2">
+                        <p class="text-2xl font-black text-slate-800 dark:text-slate-100">{{ format_money($box->balance) }}</p>
+                        <button type="button" 
+                                @click="openAdjust('{{ $box->id }}', '{{ addslashes($box->name) }}', '{{ (float)$box->balance }}')" 
+                                class="text-xs font-bold text-emerald-600 hover:text-emerald-700 hover:underline flex items-center gap-1">
+                            <span>تعديل الرصيد ✎</span>
+                        </button>
+                    </div>
                 </div>
             @endforeach
         </div>
     </div>
+
 
     <!-- Transactions Filter -->
     <div class="theme-bg-surface border theme-border rounded-3xl p-5">
@@ -302,5 +338,51 @@
         </div>
     </div>
 
+    <!-- ADJUST BALANCE MODAL -->
+    <div x-show="adjustModalOpen" class="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/60 backdrop-blur-xs p-4" style="display: none;">
+        <div class="theme-bg-surface border theme-border rounded-3xl max-w-md w-full p-6 space-y-4 shadow-2xl" @click.away="adjustModalOpen = false">
+            <div class="flex items-center justify-between border-b theme-border pb-3">
+                <div class="flex items-center gap-2">
+                    <div class="w-9 h-9 rounded-xl bg-emerald-50 dark:bg-emerald-950/50 text-emerald-600 flex items-center justify-center font-bold text-lg">
+                        ✏️
+                    </div>
+                    <h3 class="text-lg font-black text-primary-var">تعديل وتسوية رصيد الحساب</h3>
+                </div>
+                <button type="button" @click="adjustModalOpen = false" class="text-slate-400 hover:text-slate-600 text-xl font-bold">✕</button>
+            </div>
+            
+            <form action="{{ route('treasury.adjust_balance') }}" method="POST" class="space-y-4">
+                @csrf
+                <div>
+                    <label class="block text-xs font-bold mb-1">اختر الصندوق أو الحساب <span class="text-rose-500">*</span></label>
+                    <select name="cash_box_id" x-model="selectedBoxId" required class="w-full h-11 px-3 rounded-xl border theme-border bg-slate-50 dark:bg-slate-800 text-sm font-semibold">
+                        @foreach($cashBoxes as $box)
+                            <option value="{{ $box->id }}">{{ $box->name }} (الرصيد المسجل: {{ format_money($box->balance) }})</option>
+                        @endforeach
+                    </select>
+                </div>
+
+                <div>
+                    <label class="block text-xs font-bold mb-1">المبلغ / الرصيد الفعلي الجديد (ج.م) <span class="text-rose-500">*</span></label>
+                    <input type="number" step="0.01" min="0" name="new_balance" required placeholder="أدخل الرصيد الجديد..." class="w-full h-12 px-4 rounded-xl border theme-border bg-slate-50 dark:bg-slate-800 text-base font-black text-emerald-600 focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                    <p class="text-xs theme-text-muted mt-1 leading-relaxed">
+                        أدخل المبلغ الفعلي الموجود في حسابك (مثلاً داخل إنستاباي أو المحفظة أو الدرج). سيقوم النظام بتحديث الرصيد وتسجيل الفارق محاسبياً.
+                    </p>
+                </div>
+
+                <div>
+                    <label class="block text-xs font-bold mb-1">سبب التعديل / ملاحظات</label>
+                    <input type="text" name="reason" placeholder="مثال: رصيد افتتاحي / مطابقة رصيد إنستاباي الفعلي" class="w-full h-11 px-4 rounded-xl border theme-border bg-slate-50 dark:bg-slate-800 text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-amber-500">
+                </div>
+
+                <div class="flex gap-2 pt-2">
+                    <button type="submit" class="btn-primary flex-1 h-12 rounded-xl font-bold text-sm">حفظ وتعديل الرصيد ✓</button>
+                    <button type="button" @click="adjustModalOpen = false" class="px-5 h-12 rounded-xl border theme-border text-sm font-bold">إلغاء</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
 </div>
 @endsection
+

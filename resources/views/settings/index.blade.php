@@ -9,19 +9,22 @@
         actionUrl: '',
         name: '',
         extra: '',
-        title: ''
+        title: '',
+        balance: ''
     },
-    openEdit(type, url, name, extra, title) {
+    openEdit(type, url, name, extra, title, balance = '') {
         this.editModal = {
             open: true,
             type: type,
             actionUrl: url,
             name: name,
             extra: extra || '',
-            title: title
+            title: title,
+            balance: balance !== '' ? balance : ''
         };
     }
 }">
+
 
     <div class="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
         <div>
@@ -367,7 +370,7 @@
                                 <span class="truncate">{{ $box->name }}</span>
                                 <div class="flex items-center gap-1 ps-2 border-s border-slate-300 dark:border-slate-700 shrink-0">
                                     <button type="button" 
-                                            @click="openEdit('cash_box', '{{ route('settings.update_cash_box', $box) }}', '{{ addslashes($box->name) }}', '', 'تعديل صندوق الخزينة')" 
+                                            @click="openEdit('cash_box', '{{ route('settings.update_cash_box', $box) }}', '{{ addslashes($box->name) }}', '', 'تعديل صندوق الخزينة', '{{ (float)$box->balance }}')" 
                                             class="p-1 text-slate-400 hover:text-amber-600 transition-colors" 
                                             title="تعديل">
                                         ✏️
@@ -416,7 +419,15 @@
                         <input type="text" name="symbol" x-model="editModal.extra" placeholder="مثال: م² أو لوح" class="w-full h-12 px-4 rounded-xl border theme-border bg-slate-50 dark:bg-slate-800 text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-amber-500">
                     </div>
                 </template>
+                <template x-if="editModal.type === 'cash_box'">
+                    <div>
+                        <label class="block text-sm font-bold mb-2">الرصيد الفعلي (ج.م)</label>
+                        <input type="number" step="0.01" min="0" name="balance" x-model="editModal.balance" placeholder="الرصيد المالي للحساب" class="w-full h-12 px-4 rounded-xl border theme-border bg-slate-50 dark:bg-slate-800 text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                        <p class="text-xs theme-text-muted mt-1">تعديل الرصيد هنا سيقوم آلياً بعمل حركة تسوية محاسبية لحساب الصندوق.</p>
+                    </div>
+                </template>
                 <div class="flex items-center justify-end gap-2 pt-2">
+
                     <button type="button" @click="editModal.open = false" class="px-5 h-11 rounded-xl border theme-border theme-text-muted hover:bg-slate-100 dark:hover:bg-slate-800 text-sm font-bold">إلغاء</button>
                     <button type="submit" class="btn-primary px-6 h-11 rounded-xl text-sm font-bold shadow-md">حفظ التعديل ✓</button>
                 </div>

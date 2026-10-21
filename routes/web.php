@@ -77,6 +77,7 @@ Route::middleware('auth')->group(function () {
     Route::post('/treasury/transfer', [TreasuryController::class, 'transfer'])->name('treasury.transfer');
     Route::post('/treasury/close', [TreasuryController::class, 'dailyClose'])->name('treasury.close');
     Route::post('/treasury/close-day', [TreasuryController::class, 'dailyClose'])->name('treasury.close_day');
+    Route::post('/treasury/adjust-balance', [TreasuryController::class, 'adjustBalance'])->name('treasury.adjust_balance');
 
     // Inventory (المخزن والخامات)
     Route::get('/inventory/stocktake/create', [InventoryController::class, 'stocktake'])->name('inventory.stocktake');

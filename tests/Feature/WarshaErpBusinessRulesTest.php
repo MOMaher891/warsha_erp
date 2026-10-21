@@ -732,6 +732,54 @@ class WarshaErpBusinessRulesTest extends TestCase
             'purchase_invoice_id' => $invoice->id,
         ]);
     }
+
+    /**
+     * Test 23: Balance adjustment for cash box / wallet (e.g., InstaPay)
+     */
+    public function test_cashbox_balance_adjustment_creates_transaction_and_updates_balance()
+    {
+        $box = CashBox::create([
+            'name'      => 'انستا باي للاختبار',
+            'type'      => 'wallet',
+            'balance'   => 1000.00,
+            'is_active' => true,
+        ]);
+
+        // Adjust upwards to 2500
+        $response = $this->actingAs($this->owner)->post(route('treasury.adjust_balance'), [
+            'cash_box_id' => $box->id,
+            'new_balance' => 2500.00,
+            'reason'      => 'تسوية رصيد إنستاباي الفعلي',
+        ]);
+
+        $response->assertSessionHas('success');
+        $this->assertEquals(2500.00, (float) $box->fresh()->balance);
+
+        $this->assertDatabaseHas('treasury_transactions', [
+            'cash_box_id' => $box->id,
+            'type'        => 'income',
+            'amount'      => 1500.00,
+            'source_type' => 'adjustment',
+        ]);
+
+        // Adjust downwards to 1800
+        $response2 = $this->actingAs($this->owner)->post(route('treasury.adjust_balance'), [
+            'cash_box_id' => $box->id,
+            'new_balance' => 1800.00,
+            'reason'      => 'تسوية خصم',
+        ]);
+
+        $response2->assertSessionHas('success');
+        $this->assertEquals(1800.00, (float) $box->fresh()->balance);
+
+        $this->assertDatabaseHas('treasury_transactions', [
+            'cash_box_id' => $box->id,
+            'type'        => 'expense',
+            'amount'      => 700.00,
+            'source_type' => 'adjustment',
+        ]);
+    }
 }
+
 
 

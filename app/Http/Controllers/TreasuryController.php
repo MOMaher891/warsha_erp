@@ -156,4 +156,30 @@ class TreasuryController extends Controller
     {
         return $this->closeDay($request);
     }
+
+    public function adjustBalance(Request $request)
+    {
+        $validated = $request->validate([
+            'cash_box_id' => 'required|exists:cash_boxes,id',
+            'new_balance' => 'required|numeric|min:0',
+            'reason'      => 'nullable|string|max:255',
+        ]);
+
+        $box = CashBox::findOrFail($validated['cash_box_id']);
+        $oldBalance = (float) $box->balance;
+        $newBalance = (float) $validated['new_balance'];
+
+        if (abs($newBalance - $oldBalance) < 0.001) {
+            return back()->with('info', 'الرصيد المدخل مطابق للرصيد الحالي دون أي تغيير.');
+        }
+
+        $this->treasuryService->adjustBalance(
+            $box,
+            $newBalance,
+            $validated['reason'] ?? 'تسوية وتعديل رصيد الحساب'
+        );
+
+        return back()->with('success', "تم تعديل رصيد [{$box->name}] بنجاح من " . format_money($oldBalance) . " إلى " . format_money($newBalance) . ".");
+    }
 }
+

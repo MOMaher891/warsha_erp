@@ -168,16 +168,28 @@ class SettingsController extends Controller
     public function updateCashBox(Request $request, CashBox $cashBox)
     {
         $request->validate([
-            'name' => 'required|string',
-            'type' => 'nullable|string',
+            'name'    => 'required|string',
+            'type'    => 'nullable|string',
+            'balance' => 'nullable|numeric|min:0',
         ]);
+
+        $oldBalance = (float) $cashBox->balance;
+        if ($request->filled('balance') && abs((float)$request->balance - $oldBalance) >= 0.01) {
+            app(\App\Services\TreasuryService::class)->adjustBalance(
+                $cashBox,
+                (float) $request->balance,
+                'تعديل رصيد الحساب من شاشة الإعدادات'
+            );
+        }
+
         $cashBox->update([
             'name' => $request->name,
             'type' => $request->input('type', $cashBox->type),
         ]);
-        audit_log('update', 'settings', $cashBox, "تعديل صندوق الخزينة إلى: {$cashBox->name}");
-        return back()->with('success', 'تم تعديل صندوق الخزينة بنجاح.');
+        audit_log('update', 'settings', $cashBox, "تعديل بيانات صندوق الخزينة: {$cashBox->name}");
+        return back()->with('success', 'تم تعديل بيانات صندوق الخزينة بنجاح.');
     }
+
 
     public function deleteCashBox(CashBox $cashBox)
     {

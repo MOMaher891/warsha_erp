@@ -41,6 +41,8 @@ return [
 
     'debug' => (bool) env('APP_DEBUG', false),
 
+    'system_enabled' => env('SYSTEM_ENABLED', true),
+
     /*
     |--------------------------------------------------------------------------
     | Application URL
